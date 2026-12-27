@@ -147,18 +147,18 @@ $('#numbers').innerHTML=stats.map(([n,t,colors,rows])=>'<article><svg aria-hidde
 const repo='6home5/apoteose'
 const release=$('#release'),version=$('#version'),get=$('#get'),retry=$('#retry')
 async function check(){
- version.textContent='v4.7.15.2 • 53,8 MB'
- if(location.protocol==='file:'||location.hostname==='127.0.0.1'){release.textContent='Prévia local • Apoteose v4.7.15.2 • 53,8 MB. O download será liberado com a publicação no GitHub.';retry.hidden=true;return}
+ version.textContent='Consultando versão…'
  retry.disabled=true;release.textContent='Verificando a versão…'
  try{
  const res=await fetch('https://api.github.com/repos/'+repo+'/releases/latest',{cache:'no-store',signal:AbortSignal.timeout(8000)})
+ if(res.status===404){version.textContent='APK em breve';release.textContent='A nova versão do Apoteose ainda não está disponível para download.';get.hidden=true;retry.hidden=true;return}
  if(!res.ok)throw Error()
  const data=await res.json(),file=data.assets.find(a=>a.name.toLowerCase().endsWith('.apk')&&a.state==='uploaded')
  if(!file||!file.browser_download_url.startsWith('https://github.com/'))throw Error()
  version.textContent="Versão mais recente • "+data.tag_name+' • '+(file.size/1e6).toFixed(1).replace('.',',')+' MB'
  release.textContent='Android • '+version.textContent
  get.href=file.browser_download_url;get.textContent='Baixar APK';get.hidden=false;retry.hidden=true
- }catch{release.textContent='Não foi possível localizar o APK mais recente. Confira as versões publicadas no GitHub.';get.href='https://github.com/'+repo+'/releases';get.textContent='Ver versões';get.hidden=false}
+ }catch{version.textContent='Versão indisponível';release.textContent='Não foi possível localizar o APK mais recente. Confira as versões publicadas no GitHub.';get.href='https://github.com/'+repo+'/releases';get.textContent='Ver versões';get.hidden=false}
  finally{retry.disabled=false}
 }
 retry.onclick=check;check()
